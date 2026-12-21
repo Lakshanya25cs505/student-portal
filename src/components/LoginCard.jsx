@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
-import { LockKeyhole, LogIn, UserRound } from "lucide-react";
+import { LockKeyhole, UserRound } from "lucide-react";
 import InputField from "./InputField";
 import { collegeConfig } from "../config/collegeConfig";
 
@@ -45,10 +45,6 @@ function LoginCard({ onForgotPassword }) {
     }, 650);
   };
 
-  const handleSso = () => {
-    setMessage("SSO authentication would open here.");
-  };
-
   return (
     <section className="login-card" aria-labelledby="login-title">
       <h2 id="login-title">{collegeConfig.loginTitle}</h2>
@@ -91,13 +87,6 @@ function LoginCard({ onForgotPassword }) {
         </button>
 
         {message && <div className="login-message">{message}</div>}
-
-        <div className="separator"><span>OR</span></div>
-
-        <button className="sso-button" type="button" onClick={handleSso}>
-          <LogIn size={20} strokeWidth={1.8} />
-          Login with SSO
-        </button>
       </form>
 
       <p className="register-text">

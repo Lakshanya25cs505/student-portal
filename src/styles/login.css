@@ -204,8 +204,7 @@
   text-decoration: underline;
 }
 
-.login-button,
-.sso-button {
+.login-button {
   height: 50px;
   display: flex;
   align-items: center;
@@ -253,34 +252,6 @@
   color: #196b3a;
   font-size: 13px;
   text-align: center;
-}
-
-.separator {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 20px 0;
-  color: #9aa3af;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.separator::before,
-.separator::after {
-  content: "";
-  height: 1px;
-  flex: 1;
-  background: #dde2e8;
-}
-
-.sso-button {
-  border: 1px solid var(--navy);
-  color: var(--navy);
-  background: var(--white);
-}
-
-.sso-button:hover {
-  background: #f2f6fb;
 }
 
 .register-text {
