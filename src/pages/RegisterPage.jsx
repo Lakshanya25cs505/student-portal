@@ -4,7 +4,7 @@ import { useNavigate } from "react-router-dom";
 import Header from "../components/Header";
 import Footer from "../components/Footer";
 import { collegeConfig } from "../config/collegeConfig";
-
+import { registerStudent } from "../api/auth";
 const initialForm = {
   firstName: "",
   lastName: "",
@@ -61,18 +61,38 @@ function RegisterPage() {
     return nextErrors;
   };
 
-  const handleSubmit = (event) => {
-    event.preventDefault();
-    const nextErrors = validate();
-    setErrors(nextErrors);
-    if (Object.keys(nextErrors).length) return;
+  
+const handleSubmit = async (event) => {
+  event.preventDefault();
 
-    setLoading(true);
-    window.setTimeout(() => {
-      setLoading(false);
-      setSuccess(true);
-    }, 700);
-  };
+  const nextErrors = validate();
+  setErrors(nextErrors);
+
+  if (Object.keys(nextErrors).length) return;
+
+  setLoading(true);
+
+  try {
+    const fullName = `${form.firstName.trim()} ${form.lastName.trim()}`;
+
+    const response = await registerStudent(
+      fullName,
+      form.email.trim(),
+      form.password
+    );
+
+    console.log("Registration successful:", response);
+    setSuccess(true);
+
+  } catch (error) {
+    setErrors({
+      form: error.message || "Registration failed. Please try again."
+    });
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   if (success) {
     return (
@@ -208,7 +228,13 @@ function RegisterPage() {
             {errors.acceptedTerms && (
               <span className="validation-message">{errors.acceptedTerms}</span>
             )}
+            
 
+            {errors.form && (
+  <span className="validation-message">
+    {errors.form}
+  </span>
+)}
             <button className="primary-button" type="submit" disabled={loading}>
               {loading ? <span className="loading-spinner" /> : "Create Account"}
             </button>
