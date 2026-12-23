@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { LockKeyhole, UserRound } from "lucide-react";
 import InputField from "./InputField";
+import { loginStudent } from "../api/auth";
 import { collegeConfig } from "../config/collegeConfig";
 
 function LoginCard({ onForgotPassword }) {
@@ -13,12 +14,12 @@ function LoginCard({ onForgotPassword }) {
   const [message, setMessage] = useState("");
   const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
     const nextErrors = {};
 
     if (!identifier.trim()) {
-      nextErrors.identifier = "Student ID or email is required.";
+      nextErrors.identifier = "Email is required.";
     }
     if (!password) {
       nextErrors.password = "Password is required.";
@@ -29,20 +30,14 @@ function LoginCard({ onForgotPassword }) {
     if (Object.keys(nextErrors).length) return;
 
     setLoading(true);
-    window.setTimeout(() => {
+    try {
+      await loginStudent(identifier.trim(), password);
+      navigate("/dashboard");
+    } catch (error) {
+      setMessage(error.message || "Login failed. Please try again.");
+    } finally {
       setLoading(false);
-      if (
-        (identifier.trim().toLowerCase() === "student@college.edu" ||
-          identifier.trim() === "STUDENT1001") &&
-        password === "student123"
-      ) {
-        setMessage("Welcome back! Demo login successful.");
-        window.setTimeout(() => navigate("/dashboard"), 450);
-      } else {
-        setMessage("Demo login successful. Redirecting to your portal...");
-        window.setTimeout(() => navigate("/dashboard"), 450);
-      }
-    }, 650);
+    }
   };
 
   return (
@@ -53,11 +48,11 @@ function LoginCard({ onForgotPassword }) {
       <form className="login-form" onSubmit={handleSubmit} noValidate>
         <InputField
           id="identifier"
-          label="Student ID or Email"
+          label="Email"
           icon={UserRound}
           value={identifier}
           onChange={(event) => setIdentifier(event.target.value)}
-          placeholder="Enter Student ID or Email"
+          placeholder="Enter Email"
           error={errors.identifier}
         />
 
