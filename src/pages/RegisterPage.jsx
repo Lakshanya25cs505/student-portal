@@ -6,14 +6,9 @@ import Footer from "../components/Footer";
 import { collegeConfig } from "../config/collegeConfig";
 import { registerStudent } from "../api/auth";
 const initialForm = {
-  firstName: "",
-  lastName: "",
-  studentId: "",
+  name: "",
   email: "",
-  dateOfBirth: "",
   password: "",
-  confirmPassword: "",
-  acceptedTerms: false,
 };
 
 function RegisterPage() {
@@ -21,41 +16,27 @@ function RegisterPage() {
   const [form, setForm] = useState(initialForm);
   const [errors, setErrors] = useState({});
   const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
 
   const updateField = (field) => (event) => {
-    const value =
-      event.target.type === "checkbox" ? event.target.checked : event.target.value;
-    setForm((current) => ({ ...current, [field]: value }));
+    setForm((current) => ({ ...current, [field]: event.target.value }));
     setErrors((current) => ({ ...current, [field]: undefined }));
   };
 
   const validate = () => {
     const nextErrors = {};
 
-    if (!form.firstName.trim()) nextErrors.firstName = "First name is required.";
-    if (!form.lastName.trim()) nextErrors.lastName = "Last name is required.";
-    if (!form.studentId.trim()) nextErrors.studentId = "Student ID is required.";
+    if (!form.name.trim()) nextErrors.name = "Name is required.";
     if (!form.email.trim()) {
       nextErrors.email = "Email address is required.";
     } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) {
       nextErrors.email = "Enter a valid email address.";
     }
-    if (!form.dateOfBirth) nextErrors.dateOfBirth = "Date of birth is required.";
     if (!form.password) {
       nextErrors.password = "Password is required.";
     } else if (form.password.length < 8) {
       nextErrors.password = "Password must be at least 8 characters.";
-    }
-    if (!form.confirmPassword) {
-      nextErrors.confirmPassword = "Please confirm your password.";
-    } else if (form.password !== form.confirmPassword) {
-      nextErrors.confirmPassword = "Passwords do not match.";
-    }
-    if (!form.acceptedTerms) {
-      nextErrors.acceptedTerms = "You must accept the terms to continue.";
     }
 
     return nextErrors;
@@ -73,10 +54,8 @@ const handleSubmit = async (event) => {
   setLoading(true);
 
   try {
-    const fullName = `${form.firstName.trim()} ${form.lastName.trim()}`;
-
     const response = await registerStudent(
-      fullName,
+      form.name.trim(),
       form.email.trim(),
       form.password
     );
@@ -106,8 +85,7 @@ const handleSubmit = async (event) => {
             <CheckCircle2 className="success-icon" size={58} />
             <h2>Registration Submitted</h2>
             <p>
-              Welcome, {form.firstName}. Your student details are ready for
-              verification.
+              Welcome, {form.name}. Your account is ready for verification.
             </p>
             <button className="primary-button" type="button" onClick={() => navigate("/")}>
               Return to Login
@@ -139,28 +117,35 @@ const handleSubmit = async (event) => {
 
           <form className="register-form" onSubmit={handleSubmit} noValidate>
             <div className="form-grid">
-              {[
-                ["firstName", "First Name", "Enter first name", "text"],
-                ["lastName", "Last Name", "Enter last name", "text"],
-                ["studentId", "Student ID", "Enter Student ID", "text"],
-                ["email", "Email Address", "name@college.edu", "email"],
-                ["dateOfBirth", "Date of Birth", "", "date"],
-              ].map(([field, label, placeholder, type]) => (
-                <div className="register-field" key={field}>
-                  <label htmlFor={field}>{label}</label>
-                  <input
-                    id={field}
-                    type={type}
-                    value={form[field]}
-                    onChange={updateField(field)}
-                    placeholder={placeholder}
-                    aria-invalid={Boolean(errors[field])}
-                  />
-                  {errors[field] && (
-                    <span className="validation-message">{errors[field]}</span>
-                  )}
-                </div>
-              ))}
+              <div className="register-field">
+                <label htmlFor="name">Name</label>
+                <input
+                  id="name"
+                  type="text"
+                  value={form.name}
+                  onChange={updateField("name")}
+                  placeholder="Enter name"
+                  aria-invalid={Boolean(errors.name)}
+                />
+                {errors.name && (
+                  <span className="validation-message">{errors.name}</span>
+                )}
+              </div>
+
+              <div className="register-field">
+                <label htmlFor="email">Email ID</label>
+                <input
+                  id="email"
+                  type="email"
+                  value={form.email}
+                  onChange={updateField("email")}
+                  placeholder="name@college.edu"
+                  aria-invalid={Boolean(errors.email)}
+                />
+                {errors.email && (
+                  <span className="validation-message">{errors.email}</span>
+                )}
+              </div>
 
               <div className="register-field">
                 <label htmlFor="password">Password</label>
@@ -185,50 +170,7 @@ const handleSubmit = async (event) => {
                   <span className="validation-message">{errors.password}</span>
                 )}
               </div>
-
-              <div className="register-field">
-                <label htmlFor="confirmPassword">Confirm Password</label>
-                <div className={`register-password ${errors.confirmPassword ? "input-error" : ""}`}>
-                  <input
-                    id="confirmPassword"
-                    type={showConfirmPassword ? "text" : "password"}
-                    value={form.confirmPassword}
-                    onChange={updateField("confirmPassword")}
-                    placeholder="Confirm password"
-                    aria-invalid={Boolean(errors.confirmPassword)}
-                  />
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setShowConfirmPassword((visible) => !visible)
-                    }
-                    aria-label={
-                      showConfirmPassword ? "Hide password" : "Show password"
-                    }
-                  >
-                    {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
-                  </button>
-                </div>
-                {errors.confirmPassword && (
-                  <span className="validation-message">
-                    {errors.confirmPassword}
-                  </span>
-                )}
-              </div>
             </div>
-
-            <label className="terms-row">
-              <input
-                type="checkbox"
-                checked={form.acceptedTerms}
-                onChange={updateField("acceptedTerms")}
-              />
-              <span>I agree to the Terms and Privacy Policy</span>
-            </label>
-            {errors.acceptedTerms && (
-              <span className="validation-message">{errors.acceptedTerms}</span>
-            )}
-            
 
             {errors.form && (
   <span className="validation-message">
